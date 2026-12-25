@@ -8,6 +8,7 @@ import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedComponentResult
 import org.gradle.api.artifacts.result.ResolvedDependencyResult
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.android.application)
@@ -108,6 +109,8 @@ android {
         warningsAsErrors = true
         abortOnError = true
         checkReleaseBuilds = true
+        // Dependabot owns version bumps; a new upstream release must not turn CI red.
+        disable += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
 
     androidResources {
@@ -118,6 +121,9 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+        // Kover 0.9.11 counts the unreachable branch that language 2.5 adds to every exhaustive
+        // `when` as missed (Kotlin/kotlinx-kover#845), and Hilt 2.61 cannot read 2.5 metadata.
+        languageVersion.set(KotlinVersion.KOTLIN_2_4)
         allWarningsAsErrors.set(true)
     }
 }
