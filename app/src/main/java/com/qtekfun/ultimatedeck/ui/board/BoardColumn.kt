@@ -60,14 +60,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.qtekfun.ultimatedeck.R
-
-private val CardGap = 3.dp
+import com.qtekfun.ultimatedeck.ui.components.SegmentGap
+import com.qtekfun.ultimatedeck.ui.components.segmentShape
 
 /** Keeps the last card clear of the floating button. */
 private val AddButtonRoom = 104.dp
-
-/** Which column this is, and the names of all of them. */
-data class ColumnPlace(val index: Int, val titles: List<String>)
 
 /**
  * One board column. It reports its own and its cards' bounds to [dragState] so the board can
@@ -111,7 +108,7 @@ fun BoardColumn(
                 } else {
                     PaddingValues(bottom = AddButtonRoom)
                 },
-                verticalArrangement = Arrangement.spacedBy(CardGap)
+                verticalArrangement = Arrangement.spacedBy(SegmentGap)
             ) {
                 cards(column, place, dragState, callbacks, withNext = !sideBySide)
                 if (sideBySide) {
@@ -137,7 +134,7 @@ private fun LazyListScope.cards(
         actions = moveActions(card.id, place, callbacks.onMoveToColumn),
         onOpen = { callbacks.onOpen(card.id) },
         dragState = dragState,
-        shape = cardShape(index, column.cards.size),
+        shape = segmentShape(index, column.cards.size),
         modifier = Modifier.animateItem(),
         next = place.titles.getOrNull(next)?.takeIf { withNext }?.let { title ->
             NextColumn(title) { callbacks.onMoveToColumn(card.id, next) }

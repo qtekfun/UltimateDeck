@@ -3,11 +3,8 @@
 
 package com.qtekfun.ultimatedeck.ui.navigation
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -29,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatedeck.R
 import com.qtekfun.ultimatedeck.ui.boards.BoardSummary
+import com.qtekfun.ultimatedeck.ui.components.BoardBadge
 
 /** Side menu (T18b): the boards, each can be the one that opens at start, and the settings. */
 @Composable
@@ -94,7 +92,7 @@ private fun BoardItem(
     NavigationDrawerItem(
         label = { Text(board.title) },
         icon = {
-            Box(Modifier.size(20.dp).background(board.color, MaterialTheme.shapes.extraSmall))
+            BoardBadge(board.title, board.color, 32.dp)
         },
         badge = {
             IconButton(onClick = { callbacks.onFavorite(if (favorite) null else board.id) }) {

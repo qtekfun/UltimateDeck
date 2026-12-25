@@ -38,6 +38,7 @@ Cliente Android para **Nextcloud Deck** con una experiencia moderna al estilo de
 ### RF-02 Lista de tableros
 - Muestra tableros no archivados de la cuenta activa, con color y título.
 - **Criterio:** funciona sin conexión mostrando lo último sincronizado.
+- En tabletas (≥ 840 × 480 dp) los tableros están siempre a mano en una barra lateral; el menú completo, con los favoritos, se abre desde ella.
 - Crear tableros (nombre y color) desde el menú lateral. Necesita conexión (ver RF-03).
 
 ### RF-03 Vista de tablero (estilo Jira móvil)
@@ -66,6 +67,7 @@ Cliente Android para **Nextcloud Deck** con una experiencia moderna al estilo de
 - **Edición en línea de título y descripción** (tocar y editar en el sitio, sin pantallas intermedias).
 - **Descripción WYSIWYG** con almacenamiento en Markdown (formato nativo de Deck). El viaje de ida y vuelta Markdown → editor → Markdown **no debe corromper ni alterar** el contenido existente.
 - Checklists interactivas dentro de la descripción.
+- Las columnas del tablero, arriba: elegir otra mueve la tarjeta allí.
 - Panel secundario para fecha de vencimiento, etiquetas y asignados (menos inmediato).
 - **Criterios:**
   - Editar título o descripción requiere como máximo un toque para entrar en edición y se guarda automáticamente.

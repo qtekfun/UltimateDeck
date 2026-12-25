@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -38,6 +39,17 @@ class BoardLayoutTest {
     @Test
     fun `a phone on its side is not tall`() {
         assertFalse(BoardLayout.of(width = 850.dp, height = 400.dp, columns = 3).tall)
+    }
+
+    @Test
+    fun `finds the column of a card among all of them`() {
+        val columns = listOf(
+            ColumnUi(1, "To do", emptyList()),
+            ColumnUi(2, "Done", listOf(CardUi(id = 7, title = "Card")))
+        )
+
+        assertEquals(ColumnPlace(1, listOf("To do", "Done")), columns.placeOf(7))
+        assertNull(columns.placeOf(8))
     }
 
     @Test

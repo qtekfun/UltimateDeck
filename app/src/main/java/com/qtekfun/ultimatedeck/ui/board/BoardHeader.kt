@@ -60,8 +60,10 @@ internal fun BoardHeader(title: String, summary: String?, compact: Boolean, acti
                 ),
                 title = { if (compact) CompactTitle(title, summary) },
                 navigationIcon = {
-                    IconButton(onClick = actions.onMenu) {
-                        Icon(Icons.Filled.Menu, stringResource(R.string.drawer_menu))
+                    actions.onMenu?.let { onMenu ->
+                        IconButton(onClick = onMenu) {
+                            Icon(Icons.Filled.Menu, stringResource(R.string.drawer_menu))
+                        }
                     }
                 },
                 actions = { BoardMenu(actions) }

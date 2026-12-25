@@ -31,12 +31,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatedeck.R
 import com.qtekfun.ultimatedeck.ui.board.DeleteCardDialog
+import com.qtekfun.ultimatedeck.ui.components.ConnectedButtons
+import com.qtekfun.ultimatedeck.ui.components.ConnectedOption
 import com.qtekfun.ultimatedeck.ui.editor.CardEditor
+import com.qtekfun.ultimatedeck.ui.theme.BoardTheme
 
 /** Card detail (T14): title and description edited in place and saved automatically. */
 @Composable
@@ -46,12 +51,13 @@ fun CardDetailScreen(
     onArchive: () -> Unit,
     onDelete: () -> Unit,
     boardColor: Color = Color.Unspecified,
+    column: CardColumn? = null,
     viewModel: CardDetailViewModel = viewModel()
-) {
+) = BoardTheme(boardColor) {
     LaunchedEffect(cardId) { viewModel.open(cardId) }
     val card by viewModel.card.collectAsStateWithLifecycle()
     val revision by viewModel.revision.collectAsStateWithLifecycle()
-    val current = card?.takeIf { it.id == cardId } ?: return
+    val current = card?.takeIf { it.id == cardId } ?: return@BoardTheme
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     var reviewing by rememberSaveable { mutableStateOf(false) }
     if (confirmDelete) {
@@ -73,7 +79,11 @@ fun CardDetailScreen(
                 viewModel.saveNow(title, description)
                 onBack()
             },
-            barColor = boardColor,
+            barColor = if (boardColor == Color.Unspecified) {
+                boardColor
+            } else {
+                MaterialTheme.colorScheme.primaryContainer
+            },
             cardActions = { CardMenu(onArchive, onDelete = { confirmDelete = true }) },
             onSourceChange = {
                 description = it
@@ -89,6 +99,7 @@ fun CardDetailScreen(
                     card = current,
                     onReview = { reviewing = true }
                 )
+                column?.let { ColumnPicker(it) }
                 CardMetadata(
                     card = current,
                     onDueDate = viewModel::setDueDate,
@@ -131,7 +142,9 @@ private fun CardHeader(
             value = title,
             onValueChange = onTitleChange,
             placeholder = { Text(stringResource(R.string.card_title_label)) },
-            textStyle = MaterialTheme.typography.headlineSmall,
+            textStyle = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.ExtraBold
+            ),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.Transparent,
                 unfocusedContainerColor = Color.Transparent,
@@ -149,6 +162,24 @@ private fun CardHeader(
         }
     }
 }
+
+/** Every column of the board, with the card's own chosen: another one moves it there. */
+@Composable
+private fun ColumnPicker(column: CardColumn) = ConnectedButtons(
+    options = column.place.titles.mapIndexed { index, title ->
+        ConnectedOption(
+            label = title,
+            description = if (index == column.place.index) {
+                title
+            } else {
+                stringResource(R.string.board_action_move_to, title)
+            }
+        )
+    },
+    current = column.place.index,
+    role = Role.RadioButton,
+    onSelect = { if (it != column.place.index) column.onMove(it) }
+)
 
 /** Archiving and deleting live in a menu, away from accidental taps. */
 @Composable

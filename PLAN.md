@@ -68,7 +68,7 @@ Estilo «colorido» (SPEC.md, sección 9). Sin dependencias nuevas ni funciones 
 ## Fase 7 — Material 3 Expressive
 Una columna cada vez en móvil y todas en paralelo en tableta. Sin dependencias nuevas.
 - [x] **T34 Tablero**: color del tablero en toda la pantalla, pestañas de columna, botón para pasar a la siguiente y columnas en paralelo en tableta.
-- [ ] **T35 Lista de tableros y tarjeta**: formas y títulos expresivos, cambio de columna desde la tarjeta y tableros en una barra lateral en tableta.
+- [x] **T35 Lista de tableros y tarjeta**: formas y títulos expresivos, cambio de columna desde la tarjeta y tableros en una barra lateral en tableta.
 
 ## Después del MVP (backlog, no implementar aún)
 - Multicuenta completo en la UI.
