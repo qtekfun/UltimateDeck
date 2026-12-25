@@ -65,10 +65,14 @@ Estilo «colorido» (SPEC.md, sección 9). Sin dependencias nuevas ni funciones 
 - [x] **T32 Ajustes y login.**
 - [ ] **T33 Acabado**: transiciones, accesibilidad, rendimiento y capturas nuevas.
 
+## Fase 7 — Material 3 Expressive
+Una columna cada vez en móvil y todas en paralelo en tableta. Sin dependencias nuevas.
+- [x] **T34 Tablero**: color del tablero en toda la pantalla, pestañas de columna, botón para pasar a la siguiente y columnas en paralelo en tableta.
+- [ ] **T35 Lista de tableros y tarjeta**: formas y títulos expresivos, cambio de columna desde la tarjeta y tableros en una barra lateral en tableta.
+
 ## Después del MVP (backlog, no implementar aún)
 - Multicuenta completo en la UI.
 - Migrar el editor y los campos de contraseña a `TextFieldState` (la API anterior quedó obsoleta en Compose 1.13; hoy se suprime el aviso en esos archivos).
-- Tablet y apaisado.
 - Comentarios, notificaciones, widgets.
 - Crear/renombrar/reordenar columnas y gestión avanzada de tableros.
 - Más idiomas.

@@ -3,6 +3,7 @@
 
 package com.qtekfun.ultimatedeck.ui.card
 
+import androidx.lifecycle.viewModelScope
 import com.qtekfun.ultimatedeck.data.auth.AccountSession
 import com.qtekfun.ultimatedeck.data.local.inMemoryDatabase
 import com.qtekfun.ultimatedeck.data.local.model.CardField
@@ -18,7 +19,9 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
@@ -71,5 +74,8 @@ class CardDetailViewModelTest {
             coVerify { actions.editDescription(5, "Notes") }
             verify(exactly = 1) { scheduler.requestSync() }
             coVerify { actions.resolveConflict(5, CardField.TITLE, false) }
+
+            // Room answers on its own threads: left running, it would come back after the test.
+            viewModel.viewModelScope.coroutineContext.job.cancelAndJoin()
         }
 }

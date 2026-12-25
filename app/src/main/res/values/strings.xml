@@ -250,4 +250,16 @@
     <string name="due_tomorrow">Tomorrow: %1$s</string>
     <string name="attachments_add">Add</string>
     <string name="column_more">Column options: %1$s</string>
+    <plurals name="board_overdue">
+        <item quantity="one">%1$d overdue</item>
+        <item quantity="many">%1$d overdue</item>
+        <item quantity="other">%1$d overdue</item>
+    </plurals>
+    <plurals name="board_today">
+        <item quantity="one">%1$d due today</item>
+        <item quantity="many">%1$d due today</item>
+        <item quantity="other">%1$d due today</item>
+    </plurals>
+    <string name="card_moved">Moved to %1$s</string>
+    <string name="column_empty">No cards here yet.</string>
 </resources>

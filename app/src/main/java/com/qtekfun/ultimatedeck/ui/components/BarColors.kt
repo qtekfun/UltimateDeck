@@ -35,7 +35,7 @@ fun boardBarColors(color: Color): TopAppBarColors {
 
 /** Dark or light status bar icons while on screen; the previous ones come back afterwards. */
 @Composable
-private fun StatusBarIcons(dark: Boolean) {
+fun StatusBarIcons(dark: Boolean) {
     val view = LocalView.current
     DisposableEffect(view, dark) {
         val window = (view.context as? Activity)?.window

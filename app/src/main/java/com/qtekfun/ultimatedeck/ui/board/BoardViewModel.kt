@@ -40,6 +40,9 @@ data class BoardState(
     val problem: SyncProblem? = null
 )
 
+/** A card moved without dragging: where it was and the name of the column it went to. */
+data class MovedCard(val cardId: Long, val from: CardPosition, val column: String)
+
 /**
  * A board read from Room (T12): it shows offline and updates after each sync. Moving cards only
  * changes the copy on screen until T13 saves the moves; the next update from Room resets them.
@@ -80,6 +83,11 @@ class BoardViewModel @Inject constructor(
 
     /** Cards just archived, each shown once in the "Undo" snackbar. */
     val archived: SharedFlow<Long> = mutableArchived.asSharedFlow()
+
+    private val mutableMoved = MutableSharedFlow<MovedCard>(extraBufferCapacity = 1)
+
+    /** Cards just moved without dragging, each shown once in the "Undo" snackbar. */
+    val moved: SharedFlow<MovedCard> = mutableMoved.asSharedFlow()
 
     fun createCard(columnId: Long, title: String) {
         val board = boardId ?: return
@@ -129,10 +137,21 @@ class BoardViewModel @Inject constructor(
         }
     }
 
-    /** Moves a card to the end of another column; used by accessibility actions. */
+    /** Puts a card back where it was before moveCardToColumn. */
+    fun undoMove(moved: MovedCard) {
+        val now = state.value.columns.positionOf(moved.cardId) ?: return
+        moveCard(now, moved.from)
+    }
+
+    /**
+     * Moves a card to the end of another column, from its button or an accessibility action. One
+     * press is easy to give by mistake, so it can be undone.
+     */
     fun moveCardToColumn(cardId: Long, column: Int) {
         val from = state.value.columns.positionOf(cardId) ?: return
+        val title = state.value.columns.getOrNull(column)?.title ?: return
         moveCard(from, CardPosition(column, Int.MAX_VALUE))
+        mutableMoved.tryEmit(MovedCard(cardId, from, title))
     }
 }
 

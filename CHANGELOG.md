@@ -9,6 +9,17 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Added
+- On phones, tabs with the name and card count of each column: one tap takes you there.
+- On phones, a button on each card moves it to the next column, with "Undo".
+- The header of a board says how many cards are overdue and due today.
+- Tablets and wide screens show the columns side by side, sharing the width.
+
+### Changed
+- The whole board takes its color, not just the header, with a larger title. The "Material You" setting now colors only the screens outside a board.
+- On phones one column fills the screen instead of letting the next one peek in, and "Add card" is a floating button that adds to the column in view. "Add column" is in the board's menu.
+- Cards of a column read as one block, and overdue cards are filled with the error color.
+
 ## [1.0.0-rc.9] - 2026-11-27
 
 ### Fixed
