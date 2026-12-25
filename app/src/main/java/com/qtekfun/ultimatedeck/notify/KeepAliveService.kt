@@ -88,7 +88,7 @@ class KeepAliveService : Service() {
     }
 
     private fun notification() = NotificationCompat.Builder(this, CHANNEL)
-        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        .setSmallIcon(R.drawable.ic_launcher_monochrome)
         .setContentTitle(getString(R.string.robust_title))
         .setContentText(getString(R.string.robust_text))
         .setStyle(NotificationCompat.BigTextStyle().bigText(getString(R.string.robust_text)))
