@@ -175,9 +175,12 @@ class UiTests {
         openBoard()
         compose.onNodeWithText("Write tests").performClick()
 
-        compose.onNode(
-            hasSetTextAction() and hasText("Write tests")
-        ).performTextReplacement("Write UI tests")
+        // The card is read from the database after its screen opens.
+        val title = hasSetTextAction() and hasText("Write tests")
+        compose.waitUntil(TIMEOUT) {
+            compose.onAllNodes(title).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNode(title).performTextReplacement("Write UI tests")
         compose.onNodeWithText(text(R.string.editor_empty)).performClick()
         // The description editor: the text field that is not the title.
         compose.onNode(hasSetTextAction() and !hasText("Write UI tests"))
