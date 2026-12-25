@@ -9,6 +9,8 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.0-rc.10] - 2026-12-25
+
 ### Added
 - On phones, tabs with the name and card count of each column: one tap takes you there.
 - On phones, a button on each card moves it to the next column, with "Undo".

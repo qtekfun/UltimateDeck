@@ -1,0 +1,1 @@
+Tableros con diseño nuevo. En el móvil, una columna cada vez, con pestañas y un botón para pasar la tarjeta a la siguiente. En la tableta, columnas en paralelo y tus tableros en una barra lateral. También puedes cambiar de columna desde la tarjeta.
