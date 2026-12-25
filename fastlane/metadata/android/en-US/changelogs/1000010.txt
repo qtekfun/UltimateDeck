@@ -1,0 +1,1 @@
+New look for the boards. On phones, one column at a time with tabs and a button to move a card on. On tablets, columns side by side and your boards at hand in a side bar. You can also change the column from the card.
