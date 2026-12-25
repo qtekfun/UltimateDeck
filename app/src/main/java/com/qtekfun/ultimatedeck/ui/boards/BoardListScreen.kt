@@ -4,22 +4,17 @@
 package com.qtekfun.ultimatedeck.ui.boards
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -28,23 +23,34 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.qtekfun.ultimatedeck.R
 import com.qtekfun.ultimatedeck.sync.engine.SyncProblem
-import com.qtekfun.ultimatedeck.ui.components.Panel
+import com.qtekfun.ultimatedeck.ui.components.BoardBadge
+import com.qtekfun.ultimatedeck.ui.components.SegmentGap
+import com.qtekfun.ultimatedeck.ui.components.panelColor
+import com.qtekfun.ultimatedeck.ui.components.segmentShape
+
+/** Wider rows leave the name too far from the edge of a tablet to read as a list. */
+private val ListMaxWidth = 720.dp
 
 /** "Your boards": the account's boards from Room, so they also show offline (T11). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,18 +58,24 @@ import com.qtekfun.ultimatedeck.ui.components.Panel
 fun BoardListScreen(
     onOpenBoard: (BoardSummary) -> Unit,
     modifier: Modifier = Modifier,
-    onMenu: () -> Unit = {},
+    onMenu: (() -> Unit)? = null,
     viewModel: BoardListViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val scroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().nestedScroll(scroll.nestedScrollConnection),
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.boards_title)) },
+            LargeTopAppBar(
+                title = {
+                    Text(stringResource(R.string.boards_title), fontWeight = FontWeight.ExtraBold)
+                },
+                scrollBehavior = scroll,
                 navigationIcon = {
-                    IconButton(onClick = onMenu) {
-                        Icon(Icons.Filled.Menu, stringResource(R.string.drawer_menu))
+                    onMenu?.let {
+                        IconButton(onClick = it) {
+                            Icon(Icons.Filled.Menu, stringResource(R.string.drawer_menu))
+                        }
                     }
                 },
                 actions = {
@@ -81,19 +93,28 @@ fun BoardListScreen(
         ) {
             when {
                 state.loading -> Unit
-
                 state.boards.isEmpty() -> EmptyBoards(state)
-
-                else -> LazyColumn(Modifier.fillMaxSize()) {
-                    state.problem?.let { problem -> item { SyncProblemBanner(problem) } }
-                    items(state.boards, key = { it.id }) { board ->
-                        Panel(Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
-                            BoardRow(board, onClick = { onOpenBoard(board) })
-                        }
-                    }
-                }
+                else -> Boards(state, onOpenBoard)
             }
         }
+    }
+}
+
+@Composable
+private fun Boards(state: BoardListState, onOpenBoard: (BoardSummary) -> Unit) = LazyColumn(
+    modifier = Modifier.fillMaxSize(),
+    contentPadding = PaddingValues(bottom = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(SegmentGap),
+    horizontalAlignment = Alignment.CenterHorizontally
+) {
+    state.problem?.let { problem -> item { SyncProblemBanner(problem) } }
+    itemsIndexed(state.boards, key = { _, board -> board.id }) { index, board ->
+        BoardRow(
+            board = board,
+            shape = segmentShape(index, state.boards.size),
+            onClick = { onOpenBoard(board) },
+            modifier = Modifier.widthIn(max = ListMaxWidth).padding(horizontal = 16.dp)
+        )
     }
 }
 
@@ -131,21 +152,23 @@ fun SyncProblemBanner(problem: SyncProblem) {
 }
 
 @Composable
-private fun BoardRow(board: BoardSummary, onClick: () -> Unit) {
+private fun BoardRow(
+    board: BoardSummary,
+    shape: Shape,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) = Surface(
+    onClick = onClick,
+    shape = shape,
+    color = panelColor(),
+    modifier = modifier.fillMaxWidth()
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(IntrinsicSize.Min)
-            .heightIn(min = 72.dp)
-            .clickable(onClick = onClick),
+        modifier = Modifier.heightIn(min = 80.dp).padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(Modifier.width(12.dp).fillMaxHeight().background(board.color))
-        Text(
-            board.title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(vertical = 12.dp)
-        )
+        BoardBadge(board.title, board.color, 52.dp, style = MaterialTheme.typography.titleLarge)
+        Text(board.title, style = MaterialTheme.typography.titleLarge)
     }
 }

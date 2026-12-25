@@ -5,7 +5,8 @@ package com.qtekfun.ultimatedeck.ui.board
 
 /** Where the board screen can take the user: the menu, a card, archived cards, a new column. */
 data class BoardActions(
-    val onMenu: () -> Unit,
+    /** Null where the boards are always at hand, in the rail of a tablet. */
+    val onMenu: (() -> Unit)?,
     val onOpenCard: (cardId: Long) -> Unit,
     val onShowArchived: () -> Unit,
     val onAddColumn: () -> Unit,

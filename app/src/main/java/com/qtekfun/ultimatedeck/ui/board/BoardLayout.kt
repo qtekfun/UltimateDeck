@@ -3,8 +3,6 @@
 
 package com.qtekfun.ultimatedeck.ui.board
 
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
@@ -17,8 +15,6 @@ private val TallHeight = 480.dp
 
 private val ColumnMinWidth = 260.dp
 private val ColumnMaxWidth = 340.dp
-private val OuterCorner = 20.dp
-private val InnerCorner = 6.dp
 
 /** How a board of a given size shows its columns. */
 internal data class BoardLayout(val sideBySide: Boolean, val columnWidth: Dp, val tall: Boolean) {
@@ -42,11 +38,4 @@ internal data class BoardLayout(val sideBySide: Boolean, val columnWidth: Dp, va
             )
         }
     }
-}
-
-/** Cards of a column read as one block: round outside, almost straight where they meet. */
-internal fun cardShape(index: Int, count: Int): Shape {
-    val top = if (index == 0) OuterCorner else InnerCorner
-    val bottom = if (index == count - 1) OuterCorner else InnerCorner
-    return RoundedCornerShape(top, top, bottom, bottom)
 }

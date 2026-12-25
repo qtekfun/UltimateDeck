@@ -5,7 +5,6 @@ package com.qtekfun.ultimatedeck.ui.card
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +29,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -49,6 +49,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.qtekfun.ultimatedeck.R
 import com.qtekfun.ultimatedeck.domain.card.dueDateFor
@@ -56,7 +58,9 @@ import com.qtekfun.ultimatedeck.domain.card.pickerMillisFor
 import com.qtekfun.ultimatedeck.domain.card.withTime
 import com.qtekfun.ultimatedeck.ui.boards.deckColor
 import com.qtekfun.ultimatedeck.ui.components.LabelPill
-import com.qtekfun.ultimatedeck.ui.components.Panel
+import com.qtekfun.ultimatedeck.ui.components.SegmentGap
+import com.qtekfun.ultimatedeck.ui.components.panelColor
+import com.qtekfun.ultimatedeck.ui.components.segmentShape
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -76,14 +80,14 @@ fun CardMetadata(
 ) {
     var open by rememberSaveable { mutableStateOf<MetadataDialog?>(null) }
     val zone = remember { ZoneId.systemDefault() }
-    Panel {
-        PropertyRow(rememberVectorPainter(Icons.Outlined.DateRange), {
+    Column(verticalArrangement = Arrangement.spacedBy(SegmentGap)) {
+        PropertyRow(0, rememberVectorPainter(Icons.Outlined.DateRange), {
             open = MetadataDialog.DATE
         }) { DueValue(card.dueDate, zone) }
-        PropertyRow(painterResource(R.drawable.ic_label), { open = MetadataDialog.LABELS }) {
+        PropertyRow(1, painterResource(R.drawable.ic_label), { open = MetadataDialog.LABELS }) {
             LabelsValue(card)
         }
-        PropertyRow(rememberVectorPainter(Icons.Outlined.Person), {
+        PropertyRow(2, rememberVectorPainter(Icons.Outlined.Person), {
             open = MetadataDialog.MEMBERS
         }) { Text(memberSummary(card)) }
     }
@@ -108,19 +112,27 @@ fun CardMetadata(
     }
 }
 
-/** One property of the card; tapping the row changes it. */
+/** One property of the card, the [index]th of them; tapping the row changes it. */
 @Composable
-private fun PropertyRow(icon: Painter, onClick: () -> Unit, value: @Composable () -> Unit) {
+private fun PropertyRow(
+    index: Int,
+    icon: Painter,
+    onClick: () -> Unit,
+    value: @Composable () -> Unit
+) = Surface(
+    onClick = onClick,
+    shape = segmentShape(index, MetadataDialog.entries.size),
+    color = panelColor(),
+    modifier = Modifier.fillMaxWidth().semantics { role = Role.Button }
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+        modifier = Modifier.heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer) {
+            Icon(icon, contentDescription = null, modifier = Modifier.padding(8.dp))
+        }
         value()
     }
 }

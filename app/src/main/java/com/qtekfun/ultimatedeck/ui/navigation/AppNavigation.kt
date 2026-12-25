@@ -5,12 +5,10 @@ package com.qtekfun.ultimatedeck.ui.navigation
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.only
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,10 +35,12 @@ import com.qtekfun.ultimatedeck.ui.board.BoardActions
 import com.qtekfun.ultimatedeck.ui.board.BoardScreen
 import com.qtekfun.ultimatedeck.ui.board.BoardViewModel
 import com.qtekfun.ultimatedeck.ui.board.NameDialog
+import com.qtekfun.ultimatedeck.ui.board.placeOf
 import com.qtekfun.ultimatedeck.ui.boards.BoardListScreen
 import com.qtekfun.ultimatedeck.ui.boards.BoardListViewModel
 import com.qtekfun.ultimatedeck.ui.boards.BoardSummary
 import com.qtekfun.ultimatedeck.ui.card.ArchivedCardsScreen
+import com.qtekfun.ultimatedeck.ui.card.CardColumn
 import com.qtekfun.ultimatedeck.ui.card.CardDetailScreen
 import com.qtekfun.ultimatedeck.ui.localnet.LocalNetwork
 import com.qtekfun.ultimatedeck.ui.localnet.LocalNetworkAccess
@@ -52,6 +52,7 @@ import com.qtekfun.ultimatedeck.ui.navigation.startBoard
 import com.qtekfun.ultimatedeck.ui.session.SessionViewModel
 import com.qtekfun.ultimatedeck.ui.settings.SettingsScreen
 import com.qtekfun.ultimatedeck.ui.settings.SettingsViewModel
+import com.qtekfun.ultimatedeck.ui.theme.BoardTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -92,6 +93,9 @@ private class Place {
     var archived by mutableStateOf(false)
     var settings by mutableStateOf(false)
 
+    /** On a board or the list of them, with nothing on top. */
+    val showsBoards get() = cardId == null && !archived && !settings
+
     fun open(board: BoardSummary) {
         boardId = board.id
         boardTitle = board.title
@@ -131,7 +135,6 @@ private fun SignedIn(
     val settingsViewModel: SettingsViewModel = viewModel()
     val boards by boardsViewModel.state.collectAsStateWithLifecycle()
     val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
-    var started by rememberSaveable { mutableStateOf(false) }
     var creating by rememberSaveable { mutableStateOf<Creating?>(null) }
     val creation: CreationViewModel = viewModel()
     CreationDialogs(creating, place, creation) { creating = null }
@@ -140,6 +143,48 @@ private fun SignedIn(
     val management = boardManagement(settings.allowDeleting, { creating = Creating.COLUMN }) {
         deleting = it
     }
+    StartPlace(place, link, onLinkOpened)
+    val closeThen: (() -> Unit) -> Unit = { action ->
+        action()
+        scope.launch { drawer.close() }
+    }
+    val callbacks = DrawerCallbacks(
+        onOpenBoard = { board -> closeThen { place.open(board) } },
+        onFavorite = settingsViewModel::setFavoriteBoard,
+        onSettings = { closeThen { place.settings = true } },
+        onNewBoard = { closeThen { creating = Creating.BOARD } }
+    )
+    val openMenu: () -> Unit = { scope.launch { drawer.open() } }
+    ModalNavigationDrawer(
+        drawerState = drawer,
+        // Opened from the menu button only: a swipe would fight the board's columns.
+        gesturesEnabled = drawer.isOpen,
+        drawerContent = {
+            AppDrawer(
+                accountName = account.displayName,
+                boards = boards.boards,
+                currentBoardId = place.boardId,
+                favoriteBoardId = settings.favoriteBoardId,
+                callbacks = callbacks
+            )
+        }
+    ) {
+        WithRail(
+            // Not beside a card: leaving it from here would skip saving what was just typed.
+            allowed = place.showsBoards,
+            rail = { BoardRail(boards.boards, place.boardId, callbacks, openMenu) }
+        ) { rail ->
+            SignedInContent(account, place, onLogOut, management, openMenu.takeIf { !rail })
+        }
+    }
+}
+
+/** Opens what the app starts with: the favorite board, or the card of a notification. */
+@Composable
+private fun StartPlace(place: Place, link: CardLink?, onLinkOpened: () -> Unit) {
+    val boardsViewModel: BoardListViewModel = viewModel()
+    val settingsViewModel: SettingsViewModel = viewModel()
+    var started by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         if (started) return@LaunchedEffect
         val favorite = settingsViewModel.storedFavorite()
@@ -155,33 +200,6 @@ private fun SignedIn(
             onLinkOpened()
         }
     }
-    val closeThen: (() -> Unit) -> Unit = { action ->
-        action()
-        scope.launch { drawer.close() }
-    }
-    ModalNavigationDrawer(
-        drawerState = drawer,
-        // Opened from the menu button only: a swipe would fight the board's columns.
-        gesturesEnabled = drawer.isOpen,
-        drawerContent = {
-            AppDrawer(
-                accountName = account.displayName,
-                boards = boards.boards,
-                currentBoardId = place.boardId,
-                favoriteBoardId = settings.favoriteBoardId,
-                callbacks = DrawerCallbacks(
-                    onOpenBoard = { board -> closeThen { place.open(board) } },
-                    onFavorite = settingsViewModel::setFavoriteBoard,
-                    onSettings = { closeThen { place.settings = true } },
-                    onNewBoard = { closeThen { creating = Creating.BOARD } }
-                )
-            )
-        }
-    ) {
-        SignedInContent(account, place, onLogOut, management) {
-            scope.launch { drawer.open() }
-        }
-    }
 }
 
 @Composable
@@ -190,7 +208,7 @@ private fun SignedInContent(
     place: Place,
     onLogOut: () -> Unit,
     management: BoardManagement,
-    onMenu: () -> Unit
+    onMenu: (() -> Unit)?
 ) {
     val boardViewModel: BoardViewModel = viewModel()
     val boardsViewModel: BoardListViewModel = viewModel()
@@ -200,6 +218,8 @@ private fun SignedInContent(
     val card = place.cardId
     // Keeps the column and scroll position of a board while one of its cards is open.
     val boardPositions = rememberSaveableStateHolder()
+    // Also under a card, which needs the columns it can move to.
+    LaunchedEffect(board) { board?.let(boardViewModel::open) }
     when {
         place.settings -> {
             BackHandler { place.settings = false }
@@ -215,12 +235,13 @@ private fun SignedInContent(
 
         place.archived -> {
             BackHandler { place.archived = false }
-            ArchivedCardsScreen(boardId = board, onBack = { place.archived = false })
+            BoardTheme(color) {
+                ArchivedCardsScreen(boardId = board, onBack = { place.archived = false })
+            }
         }
 
         card == null -> {
             BackHandler { place.boardId = null }
-            LaunchedEffect(board) { boardViewModel.open(board) }
             boardPositions.SaveableStateProvider(board) {
                 BoardScreen(
                     title = place.boardTitle,
@@ -238,20 +259,29 @@ private fun SignedInContent(
             }
         }
 
-        else -> CardDetailScreen(
-            cardId = card,
-            boardColor = color,
-            onBack = { place.cardId = null },
-            onArchive = {
-                boardViewModel.archive(card)
-                place.cardId = null
-            },
-            onDelete = {
-                boardViewModel.delete(card)
-                place.cardId = null
-            }
-        )
+        else -> OpenCard(card, place, color, boardViewModel)
     }
+}
+
+@Composable
+private fun OpenCard(card: Long, place: Place, color: Color, viewModel: BoardViewModel) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    CardDetailScreen(
+        cardId = card,
+        boardColor = color,
+        column = state.columns.placeOf(card)?.let { column ->
+            CardColumn(column) { viewModel.moveCardToColumn(card, it) }
+        },
+        onBack = { place.cardId = null },
+        onArchive = {
+            viewModel.archive(card)
+            place.cardId = null
+        },
+        onDelete = {
+            viewModel.delete(card)
+            place.cardId = null
+        }
+    )
 }
 
 /** What is being created from the menu or the board (T15c). */
