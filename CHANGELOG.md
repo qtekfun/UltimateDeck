@@ -9,6 +9,9 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Changed
+- New app icon: a hand of three cards, the front one with its task done. It also has its own version for themed icons and notifications.
+
 ## [1.0.0-rc.10] - 2026-12-25
 
 ### Added

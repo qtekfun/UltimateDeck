@@ -61,7 +61,7 @@ class ReminderNotifier @Inject constructor(@ApplicationContext private val conte
             )
         }
         val notification = NotificationCompat.Builder(context, CHANNEL)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_launcher_monochrome)
             .setContentTitle(reminder.title)
             .setContentText(text)
             .setContentIntent(open)

@@ -3,18 +3,20 @@
   SPDX-FileCopyrightText: 2026 UltimateDeck contributors
   SPDX-License-Identifier: GPL-3.0-or-later
 -->
+<!-- A hand of three cards, the front one with its task done. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M33,34h12a2,2 0,0 1,2 2v34a2,2 0,0 1,-2 2h-12a2,2 0,0 1,-2 -2v-34a2,2 0,0 1,2 -2z" />
+        android:fillColor="#FFF7BD48"
+        android:pathData="M38,35.81L30.88,38.4A6.5,6.5 0 0 0 26.99,46.73L36.23,72.1A6.5,6.5 0 0 0 44.56,75.99L47.27,75L46.5,75A8.5,8.5 0 0 1 38,66.5Z" />
+    <path
+        android:fillColor="#FFAEC6FF"
+        android:pathData="M70,35.81L77.12,38.4A6.5,6.5 0 0 1 81.01,46.73L71.77,72.1A6.5,6.5 0 0 1 63.44,75.99L60.73,75L61.5,75A8.5,8.5 0 0 0 70,66.5Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M51,34h12a2,2 0,0 1,2 2v22a2,2 0,0 1,-2 2h-12a2,2 0,0 1,-2 -2v-22a2,2 0,0 1,2 -2z" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M69,34h6a2,2 0,0 1,2 2v14a2,2 0,0 1,-2 2h-6a2,2 0,0 1,-2 -2v-14a2,2 0,0 1,2 -2z" />
+        android:fillType="evenOdd"
+        android:pathData="M46.5,33H61.5A6.5,6.5 0 0 1 68,39.5V66.5A6.5,6.5 0 0 1 61.5,73H46.5A6.5,6.5 0 0 1 40,66.5V39.5A6.5,6.5 0 0 1 46.5,33ZM47.5,41.3H60.5A1.7,1.7 0 0 1 60.5,44.7H47.5A1.7,1.7 0 0 1 47.5,41.3ZM47.5,48.3H55A1.7,1.7 0 0 1 55,51.7H47.5A1.7,1.7 0 0 1 47.5,48.3ZM49.84,60.66L52.46,63.27L58.61,56.7A1.9,1.9 0 0 1 61.39,59.3L53.89,67.3A1.9,1.9 0 0 1 51.16,67.34L47.16,63.34A1.9,1.9 0 0 1 49.84,60.66Z" />
 </vector>
