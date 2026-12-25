@@ -241,4 +241,16 @@
     <string name="due_tomorrow">Mañana: %1$s</string>
     <string name="attachments_add">Añadir</string>
     <string name="column_more">Opciones de la columna: %1$s</string>
+    <plurals name="board_overdue">
+        <item quantity="one">%1$d vencida</item>
+        <item quantity="many">%1$d vencidas</item>
+        <item quantity="other">%1$d vencidas</item>
+    </plurals>
+    <plurals name="board_today">
+        <item quantity="one">%1$d para hoy</item>
+        <item quantity="many">%1$d para hoy</item>
+        <item quantity="other">%1$d para hoy</item>
+    </plurals>
+    <string name="card_moved">Movida a %1$s</string>
+    <string name="column_empty">Aún no hay tarjetas aquí.</string>
 </resources>

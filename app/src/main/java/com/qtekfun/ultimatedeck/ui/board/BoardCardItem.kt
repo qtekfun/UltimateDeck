@@ -17,21 +17,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.res.painterResource
@@ -41,7 +42,6 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -59,6 +59,9 @@ import java.time.format.FormatStyle
 
 private val PreviewDate: LocalDate = LocalDate.parse("2026-10-01")
 
+/** The column after the card's own, one tap away. */
+data class NextColumn(val title: String, val onMove: () -> Unit)
+
 /** A board card as seen at a glance: labels, title, due date, attachments, checklist, people. */
 @Composable
 fun BoardCardItem(
@@ -66,6 +69,8 @@ fun BoardCardItem(
     modifier: Modifier = Modifier,
     today: LocalDate = LocalDate.now(),
     actions: List<CustomAccessibilityAction> = emptyList(),
+    shape: Shape = MaterialTheme.shapes.large,
+    next: NextColumn? = null,
     onClick: (() -> Unit)? = null
 ) {
     val description = cardDescription(card, today)
@@ -77,30 +82,50 @@ fun BoardCardItem(
     } else {
         Modifier
     }
-    ElevatedCard(
-        colors = CardDefaults.elevatedCardColors(containerColor = panelColor()),
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(CardDefaults.elevatedShape)
-            .then(clickable)
-            .semantics(mergeDescendants = true) {
-                contentDescription = description
-                customActions = actions
-            }
+    val colors = MaterialTheme.colorScheme
+    val overdue = card.dueDate?.let { dueState(it, today) } == DueState.OVERDUE
+    Surface(
+        color = if (overdue) colors.errorContainer else panelColor(),
+        contentColor = if (overdue) colors.onErrorContainer else colors.onSurface,
+        shape = shape,
+        modifier = modifier.fillMaxWidth()
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            if (card.labels.isNotEmpty()) LabelRow(card.labels)
-            Text(
-                text = card.title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
-            )
-            if (card.checklistTotal > 0) ChecklistBar(card.checklistDone, card.checklistTotal)
-            CardFooter(card, today)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .then(clickable)
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = description
+                        customActions = actions
+                    }
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                if (card.labels.isNotEmpty()) LabelRow(card.labels)
+                Text(
+                    text = card.title,
+                    style = MaterialTheme.typography.titleMedium
+                )
+                if (card.checklistTotal > 0) ChecklistBar(card.checklistDone, card.checklistTotal)
+                CardFooter(card, today)
+            }
+            next?.let { NextButton(it) }
         }
+    }
+}
+
+@Composable
+private fun NextButton(next: NextColumn) {
+    FilledTonalIconButton(
+        onClick = next.onMove,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.padding(end = 12.dp).size(width = 48.dp, height = 56.dp)
+    ) {
+        Icon(
+            Icons.AutoMirrored.Filled.ArrowForward,
+            stringResource(R.string.board_action_move_to, next.title)
+        )
     }
 }
 
@@ -134,7 +159,7 @@ private fun CardFooter(card: CardUi, today: LocalDate) {
                 Icon(
                     Icons.Outlined.Refresh,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = LocalContentColor.current,
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -147,7 +172,7 @@ private fun CardFooter(card: CardUi, today: LocalDate) {
                 FooterItem(
                     rememberVectorPainter(Icons.Outlined.CheckCircle),
                     "${card.checklistDone}/${card.checklistTotal}",
-                    if (complete) colors.primary else colors.onSurfaceVariant
+                    if (complete) colors.primary else LocalContentColor.current
                 )
             }
         }
@@ -199,11 +224,7 @@ private fun DueBadge(due: LocalDate, today: LocalDate) {
 }
 
 @Composable
-private fun FooterItem(
-    icon: Painter,
-    text: String,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant
-) {
+private fun FooterItem(icon: Painter, text: String, color: Color = LocalContentColor.current) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(
             painter = icon,

@@ -41,8 +41,11 @@ Cliente Android para **Nextcloud Deck** con una experiencia moderna al estilo de
 - Crear tableros (nombre y color) desde el menú lateral. Necesita conexión (ver RF-03).
 
 ### RF-03 Vista de tablero (estilo Jira móvil)
-- Una columna ocupa casi toda la pantalla y **la siguiente asoma por el borde** (~columna y media).
-- Swipe lateral con ajuste (snap) a la columna.
+- **Móvil:** una columna ocupa toda la pantalla, con pestañas (nombre y número de tarjetas) para saltar a cualquiera, y swipe lateral con ajuste (snap).
+  - Cada tarjeta tiene un botón que la pasa a la columna siguiente, con «Deshacer».
+  - «Añadir tarjeta» es un botón flotante que añade a la columna que se ve.
+- **Tableta y pantallas anchas (≥ 600 dp):** columnas en paralelo que se reparten el ancho (entre 260 y 340 dp cada una).
+- El tablero entero se tiñe con su color, con contraste de texto garantizado, y la cabecera dice cuántas tarjetas vencieron y cuántas vencen hoy.
 - Tarjeta visible de un vistazo: título, etiquetas de color, avatares de asignados, fecha de vencimiento, indicador de adjuntos y progreso de checklist.
   - La fecha de vencimiento se muestra **siempre con el año** (formato de fecha media del idioma, p. ej. "4 oct 2026" / "Oct 4, 2026"), también cuando es del año en curso.
 - **Criterios:**
@@ -167,7 +170,7 @@ Medido en el móvil de pruebas (gama alta, pantalla de 120 Hz) con la **build de
 
 ### Decisiones tomadas
 - **Drag & drop del tablero (T02, prototipo validado en dispositivo):** implementación propia sobre Compose Foundation, sin librerías externas.
-  - Columnas en un `LazyRow` con *snap fling*. Cada columna ocupa el 82 % del ancho (máximo 400 dp), así que la siguiente asoma por el borde.
+  - Columnas en un `LazyRow` con *snap fling*. El ancho de cada columna depende de la pantalla (RF-03).
   - La gesture de pulsación larga + arrastre se detecta en el tablero, no en la tarjeta. Así el arrastre sobrevive a que la tarjeta cambie de columna y su composable original desaparezca. Tras la pulsación larga, los eventos se consumen en la fase `Initial` y el scroll de las listas se desactiva.
   - La tarjeta arrastrada se dibuja flotando por encima. El destino se calcula con la geometría de las tarjetas visibles y se muestra un hueco en vivo.
   - Autoscroll horizontal (y vertical en la columna destino) proporcional a la cercanía al borde.
