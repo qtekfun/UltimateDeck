@@ -86,6 +86,7 @@ fun RemindersSection(settings: AppSettings, viewModel: SettingsViewModel) {
         ),
         settings.robustMode
     ) { viewModel.setFlag(SettingFlag.ROBUST_MODE, it) }
+    RobustIconSetting(settings.robustMode)
     Toggle(
         stringResource(R.string.settings_reminders_recover),
         stringResource(R.string.settings_reminders_recover_hint),

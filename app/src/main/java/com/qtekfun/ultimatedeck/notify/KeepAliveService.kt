@@ -29,7 +29,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
-private const val CHANNEL = "robust_mode"
 private const val NOTIFICATION_ID = 1
 private const val ACTION_TURN_OFF = "com.qtekfun.ultimatedeck.TURN_OFF_ROBUST_MODE"
 private val BEAT = 30.minutes
@@ -80,19 +79,21 @@ class KeepAliveService : Service() {
 
     private fun createChannel() {
         val channel = NotificationChannel(
-            CHANNEL,
+            KeepAliveIcon.CHANNEL,
             getString(R.string.robust_channel),
             NotificationManager.IMPORTANCE_MIN
         )
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
     }
 
-    private fun notification() = NotificationCompat.Builder(this, CHANNEL)
+    private fun notification() = NotificationCompat.Builder(this, KeepAliveIcon.CHANNEL)
         .setSmallIcon(R.drawable.ic_launcher_monochrome)
         .setContentTitle(getString(R.string.robust_title))
         .setContentText(getString(R.string.robust_text))
         .setStyle(NotificationCompat.BigTextStyle().bigText(getString(R.string.robust_text)))
         .setOngoing(true)
+        // Nothing to read there: never on the lock screen.
+        .setVisibility(NotificationCompat.VISIBILITY_SECRET)
         .setSilent(true)
         .setCategory(NotificationCompat.CATEGORY_SERVICE)
         .setContentIntent(
