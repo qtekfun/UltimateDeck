@@ -6,7 +6,7 @@
 <resources>
     <string name="app_name" translatable="false">UltimateDeck</string>
     <!-- The name under the icon on the home screen. Everywhere else the app keeps its full name, app_name. -->
-    <string name="launcher_name" translatable="false">Boards</string>
+    <string name="launcher_name">Boards</string>
 
     <!-- Board (T02, T12). -->
 
