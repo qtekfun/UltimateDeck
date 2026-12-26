@@ -9,6 +9,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.0-rc.12] - 2026-12-26
+
+### Changed
+- The icon on the home screen now says Boards. The app keeps its full name, UltimateDeck, in the system settings and inside the app.
+
 ## [1.0.0-rc.11] - 2026-12-25
 
 ### Changed
