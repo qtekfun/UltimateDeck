@@ -178,6 +178,13 @@
     <string name="settings_robust_hint_recommended">Recommended on this phone: its system stops apps in the background and loses their alarms. Keeps a small permanent notification and the app running so your reminders arrive. Uses no network.</string>
     <string name="robust_icon">Hide its icon</string>
     <string name="robust_icon_hint">Android always shows the icon of this notification unless you choose otherwise: on the next screen, tap Minimize or switch the notification off. Reminders keep working.</string>
+    <string name="robust_icon_settings">Notification settings</string>
+    <string name="robust_icon_minimized">Icon hidden</string>
+    <string name="robust_icon_minimized_hint">Its notification is minimized, so it needs no icon in the status bar. If you still see the icon, switch the notification off in the system settings.</string>
+    <string name="robust_icon_off">Notification off</string>
+    <string name="robust_icon_off_hint">Its notification is switched off, so it has no icon. Reminders keep working.</string>
+    <string name="robust_icon_app_off">All notifications are off</string>
+    <string name="robust_icon_app_off_hint">There is no icon, but reminders will not show either. Turn notifications on in the system settings.</string>
     <string name="reminder_test_title">Test reminder</string>
     <string name="reminder_test_text">It works: this reminder reached you.</string>
     <string name="settings_reminders_test">Send a test reminder in 1 minute</string>
