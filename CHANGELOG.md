@@ -9,6 +9,11 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.0-rc.15] - 2026-12-26
+
+### Fixed
+- With robust mode on, the settings always show how its notification stands. If you had hidden its icon or switched the notification off, the option no longer disappears: it says so and takes you to the system settings to change it.
+
 ## [1.0.0-rc.14] - 2026-12-26
 
 ### Changed
