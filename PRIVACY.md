@@ -36,7 +36,7 @@ Attachments you open are shared with the app you choose to view them through a t
 
 ## Contact
 
-Questions or concerns: open an issue in the project repository.
+Questions or concerns: write to the address at <https://alforjadigital.com>.
 
 ---
 
