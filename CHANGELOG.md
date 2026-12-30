@@ -9,6 +9,13 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.0-rc.18] - 2026-12-30
+
+### Fixed
+- Writing a card description works again as expected: Enter at the end goes to a new line, `#` makes headings on any line, and the first letter of an empty description no longer closes the keyboard.
+- `#`, `>` and `-` stay in sight until you write something after them.
+- You can write below a table or a code block that ends the description.
+
 ## [1.0.0-rc.17] - 2026-12-29
 
 ### Changed

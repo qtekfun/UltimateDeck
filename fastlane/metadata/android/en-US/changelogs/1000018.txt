@@ -1,0 +1,1 @@
+Card descriptions: line breaks and # headings work as you type, and the keyboard no longer closes after the first letter.

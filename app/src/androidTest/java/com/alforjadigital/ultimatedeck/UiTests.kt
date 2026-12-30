@@ -201,6 +201,31 @@ class UiTests {
         assertEquals(listOf(5L to QueuedOperation.UpdateCard(BOARD, TODO)), queued())
     }
 
+    /** One key at a time, as a keyboard does: each keystroke must land after the one before. */
+    @Test
+    fun typingADescriptionKeepsHeadingsAndLineBreaks() {
+        seedBoard()
+        launch()
+        openBoard()
+        compose.onNodeWithText("Write tests").performClick()
+        val empty = text(R.string.editor_empty)
+        compose.waitUntil(TIMEOUT) {
+            compose.onAllNodes(hasText(empty)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(empty).performClick()
+        val typed = "# Plan\nFirst\n\n## Then\n- one\n"
+        typed.forEach { key ->
+            compose.onNode(hasSetTextAction() and !hasText("Write tests"))
+                .performTextInput(key.toString())
+            compose.waitForIdle()
+        }
+        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        scenario?.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+
+        // Enter continues the list with a new item.
+        compose.waitUntil(TIMEOUT) { card().description == typed + "- " }
+    }
+
     private companion object {
         const val TIMEOUT = 5_000L
     }

@@ -7,13 +7,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.alforjadigital.ultimatedeck.domain.editor.DocumentSegment
-import com.alforjadigital.ultimatedeck.domain.editor.DocumentSegments
-import com.alforjadigital.ultimatedeck.domain.editor.MarkdownDocument
+import com.alforjadigital.ultimatedeck.domain.editor.EditableSegment
+import com.alforjadigital.ultimatedeck.domain.editor.EditableSource
 import com.alforjadigital.ultimatedeck.domain.editor.MarkdownTable
 import com.alforjadigital.ultimatedeck.domain.editor.SegmentKind
 
@@ -28,35 +30,25 @@ fun MarkdownBlocks(
     callbacks: MarkdownBlocksCallbacks,
     modifier: Modifier = Modifier
 ) {
-    val segments = remember(source) { DocumentSegments.split(MarkdownDocument.parse(source)) }
+    var edited by remember(editable) { mutableStateOf(EditableSource.of(source)) }
+    // Split again only when the text comes from outside, such as a table just added.
+    val current = edited.takeIf { it.source == source }
+        ?: EditableSource.of(source).also { edited = it }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        segments.forEachIndexed { index, segment ->
-            val text = source.substring(segment.range.start, segment.range.end)
-            val visible = text.isNotBlank() || (editable && index == segments.lastIndex)
-            if (visible) {
+        current.segments.forEachIndexed { index, segment ->
+            val last = editable && index == current.segments.lastIndex
+            if (segment.source.isNotBlank() || last) {
                 key(index, segment.kind) {
                     val edits = SegmentEdits(
-                        replace = { edited ->
-                            callbacks.onSourceChange(
-                                DocumentSegments.replace(source, segment, edited)
-                            )
+                        replace = { text ->
+                            edited = edited.withText(index, text)
+                            callbacks.onSourceChange(edited.source)
                         },
-                        remove = {
-                            callbacks.onSourceChange(DocumentSegments.remove(source, segment))
-                        }
+                        remove = { callbacks.onSourceChange(edited.without(index)) }
                     )
-                    Segment(segment, text, editable, callbacks, edits)
+                    Segment(segment, editable, callbacks, edits)
                 }
             }
-        }
-        // An empty description has no segments: offer a field to start writing.
-        if (editable && segments.isEmpty()) {
-            TextSegmentEditor(
-                source,
-                callbacks.onSourceChange,
-                callbacks.onActiveText,
-                Modifier.fillMaxWidth()
-            )
         }
     }
 }
@@ -66,30 +58,18 @@ private class SegmentEdits(val replace: (String) -> Unit, val remove: () -> Unit
 
 @Composable
 private fun Segment(
-    segment: DocumentSegment,
-    text: String,
+    segment: EditableSegment,
     editable: Boolean,
     callbacks: MarkdownBlocksCallbacks,
     edits: SegmentEdits
 ) {
+    val text = segment.text
     val replace = edits.replace
     when (segment.kind) {
-        SegmentKind.TEXT -> {
-            // Blank lines around the text are kept in the source but not shown.
-            val core = text.trim('\n', '\r')
-            val before = text.substring(0, text.indexOf(core))
-            val after = text.substring(before.length + core.length)
-            val replaceCore: (String) -> Unit = { replace(before + it + after) }
-            if (editable) {
-                TextSegmentEditor(
-                    core,
-                    replaceCore,
-                    callbacks.onActiveText,
-                    Modifier.fillMaxWidth()
-                )
-            } else {
-                MarkdownText(core, Modifier.fillMaxWidth(), replaceCore, callbacks.onTap)
-            }
+        SegmentKind.TEXT -> if (editable) {
+            TextSegmentEditor(text, replace, callbacks.onActiveText, Modifier.fillMaxWidth())
+        } else {
+            MarkdownText(text, Modifier.fillMaxWidth(), replace, callbacks.onTap)
         }
 
         SegmentKind.TABLE -> TableGrid(
