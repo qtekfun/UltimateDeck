@@ -1,0 +1,33 @@
+Categories:
+  - Task
+License: GPL-3.0-or-later
+AuthorName: qtekfun
+SourceCode: https://github.com/qtekfun/UltimateDeck
+IssueTracker: https://github.com/qtekfun/UltimateDeck/issues
+Changelog: https://github.com/qtekfun/UltimateDeck/blob/HEAD/CHANGELOG.md
+
+AutoName: UltimateDeck
+
+RepoType: git
+Repo: https://github.com/qtekfun/UltimateDeck.git
+Binaries: 
+  https://github.com/qtekfun/UltimateDeck/releases/download/v%v/UltimateDeck-%v.apk
+
+Builds:
+  - versionName: 1.0.0-rc.1
+    versionCode: 1000001
+    commit: 3602b28e43d6e9770a095504a8557abd11e763c5
+    subdir: app
+    sudo:
+      - apt-get update
+      - apt-get install -y openjdk-21-jdk-headless
+      - update-java-alternatives -a
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: 7140a0620ee78582f5b47437239a6c1eb54183ef9fe72d8d5864e500395dd78d
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$
+CurrentVersion: 1.0.0-rc.1
+CurrentVersionCode: 1000001

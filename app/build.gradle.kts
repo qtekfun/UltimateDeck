@@ -44,19 +44,19 @@ fun versionCodeOf(version: String): Int {
 val releaseKeystore: String? = System.getenv("UD_KEYSTORE_FILE")
 
 android {
-    namespace = "com.qtekfun.ultimatedeck"
+    namespace = "com.alforjadigital.ultimatedeck"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.qtekfun.ultimatedeck"
+        applicationId = "com.alforjadigital.ultimatedeck"
         minSdk = 26
         targetSdk = 37
         versionCode = versionCodeOf(appVersion)
         versionName = appVersion
         // Hilt replaces the app in UI tests (T20).
-        testInstrumentationRunner = "com.qtekfun.ultimatedeck.HiltTestRunner"
+        testInstrumentationRunner = "com.alforjadigital.ultimatedeck.HiltTestRunner"
     }
 
     signingConfigs {
@@ -151,13 +151,13 @@ ktlint {
 // Coverage policy (CLAUDE.md): >= 85% over domain/data/sync, 100% on the sync
 // queue and the conflict resolver. Generated code and pure Compose UI are excluded.
 val coveredPackages = listOf(
-    "com.qtekfun.ultimatedeck.domain",
-    "com.qtekfun.ultimatedeck.data",
-    "com.qtekfun.ultimatedeck.sync"
+    "com.alforjadigital.ultimatedeck.domain",
+    "com.alforjadigital.ultimatedeck.data",
+    "com.alforjadigital.ultimatedeck.sync"
 )
 val criticalPackages = listOf(
-    "com.qtekfun.ultimatedeck.sync.queue",
-    "com.qtekfun.ultimatedeck.sync.conflict"
+    "com.alforjadigital.ultimatedeck.sync.queue",
+    "com.alforjadigital.ultimatedeck.sync.conflict"
 )
 
 /**
@@ -165,7 +165,7 @@ val criticalPackages = listOf(
  * variant: variant filters replace the global ones instead of adding to them.
  */
 fun KoverReportFilter.generatedAndUiCode() {
-    packages("com.qtekfun.ultimatedeck.ui", "dagger.hilt.internal", "hilt_aggregated_deps")
+    packages("com.alforjadigital.ultimatedeck.ui", "dagger.hilt.internal", "hilt_aggregated_deps")
     classes(
         "*.R",
         "*.R$*",
