@@ -1,0 +1,1 @@
+Descripción de las tarjetas: los saltos de línea y los títulos con # funcionan al escribir, y el teclado ya no se cierra tras la primera letra.

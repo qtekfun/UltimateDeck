@@ -60,10 +60,10 @@ fun RawSegment(
     modifier: Modifier = Modifier
 ) {
     MonospaceBlock(
-        text = text.trimEnd('\n', '\r'),
+        text = text,
         label = stringResource(R.string.editor_raw),
         editable = editable,
-        onChange = { onChange(it + text.substring(text.trimEnd('\n', '\r').length)) },
+        onChange = onChange,
         modifier = modifier
     )
 }

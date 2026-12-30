@@ -12,12 +12,16 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
+import com.alforjadigital.ultimatedeck.domain.editor.HeadingLine
 import com.alforjadigital.ultimatedeck.domain.editor.MarkdownDocument
 import com.alforjadigital.ultimatedeck.domain.editor.SourceRange
 
 private const val UNCHECKED_BOX = '☐'
 private const val CHECKED_BOX = '☑'
 private const val BULLET = '•'
+
+/** Dashes or equals signs below a line that make it a heading. */
+private const val MIN_UNDERLINE = 3
 
 /**
  * Displays markdown rendered: the text stays the markdown source, but styles are applied and
@@ -45,7 +49,7 @@ internal class LiveMarkdownTransformation(
             append(doc.source)
             doc.monospaceBlocks.forEach { addStyle(styles.monospaceBlock, it.start, it.end) }
             doc.quotes.forEach { addStyle(styles.quote, it.start, it.end) }
-            hidden += doc.quoteMarkers
+            hidden += doc.quoteMarkers.filter { isWritten(doc, it) }
             styleHeadingsAndSpans(doc, hidden)
             styleTasks(doc, hidden, replacements, skipped)
             styleBullets(doc, hidden, replacements)
@@ -62,10 +66,13 @@ internal class LiveMarkdownTransformation(
         doc: MarkdownDocument,
         hidden: MutableList<SourceRange>
     ) {
-        doc.headings.forEach { heading ->
+        doc.headings.filterNot { isUnfinishedUnderline(it) }.forEach { heading ->
             addStyle(styles.heading(heading.level), heading.range.start, heading.range.end)
             addStyle(styles.marker, heading.marker.start, heading.marker.end)
-            if (!touchesSelection(heading.range)) hidden += heading.marker
+            // Hashes with no title yet stay in sight, or typing them would seem to do nothing.
+            val titled = doc.source.substring(heading.range.start, heading.range.end)
+                .any { it != '#' && !it.isWhitespace() }
+            if (titled && !touchesSelection(heading.range)) hidden += heading.marker
         }
         doc.inlineSpans.forEach { span ->
             addStyle(styles.inline(span.kind), span.range.start, span.range.end)
@@ -73,6 +80,17 @@ internal class LiveMarkdownTransformation(
             if (!touchesSelection(span.range)) hidden += span.markers
         }
     }
+
+    /** A `-` below a line is a heading for Markdown, but more often a list being started. */
+    private fun isUnfinishedUnderline(heading: HeadingLine): Boolean =
+        heading.marker.start > heading.range.start && heading.marker.length < MIN_UNDERLINE
+
+    /** Whether the quote that [marker] belongs to has any text. */
+    private fun isWritten(doc: MarkdownDocument, marker: SourceRange): Boolean =
+        doc.quotes.any { quote ->
+            marker.start in quote.start until quote.end &&
+                doc.source.substring(quote.start, quote.end).any { it != '>' && !it.isWhitespace() }
+        }
 
     /** Draws checkboxes as ballot boxes, hiding their brackets. */
     private fun AnnotatedString.Builder.styleTasks(

@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.MethodSource
+import org.junit.jupiter.params.provider.ValueSource
 
 class LiveMarkdownTransformationTest {
     private val styles = LiveMarkdownStyles(
@@ -60,6 +61,19 @@ class LiveMarkdownTransformationTest {
     @Test
     fun `draws plain bullets as dots and hides quote markers`() {
         assertEquals("\u2022 item\n\nquoted\n", display("- item\n\n> quoted\n", cursor = 0))
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["#", "##", "# ", "one\n## ", ">", "> ", "one\n-", "one\n- "])
+    fun `shows markers that have no text yet`(typed: String) {
+        assertEquals(typed, display(typed, reveal = false))
+    }
+
+    @Test
+    fun `hides the markers as soon as they have text`() {
+        assertEquals("T", display("# T", reveal = false))
+        assertEquals("q", display("> q", reveal = false))
+        assertEquals("one\n\u2022 x", display("one\n- x", reveal = false))
     }
 
     @Test
