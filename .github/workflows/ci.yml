@@ -160,6 +160,8 @@ jobs:
           nohup "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio \
             -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
             > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          # Single quotes on purpose: the loop runs on the device.
+          # shellcheck disable=SC2016
           timeout 600 "$adb" wait-for-device shell \
             'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 5; done'
           for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
