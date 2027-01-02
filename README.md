@@ -11,8 +11,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 **Your Nextcloud Deck boards, offline first.**
 
+[![CI](https://github.com/alforjadigital/UltimateDeck/actions/workflows/ci.yml/badge.svg)](https://github.com/alforjadigital/UltimateDeck/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/alforjadigital/UltimateDeck?sort=semver)](https://github.com/alforjadigital/UltimateDeck/releases/latest)
 [![License: GPL v3+](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](#requirements)
+
+<p align="center">
+  <a href="https://github.com/alforjadigital/UltimateDeck/releases/latest"><img src="https://raw.githubusercontent.com/rubenpgrady/get-it-on-github/refs/heads/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/alforjadigital/UltimateDeck"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
 
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="A board with its columns and cards" width="30%">&nbsp;
 <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="A card being edited, with due date, assignee and an attachment" width="30%">&nbsp;
