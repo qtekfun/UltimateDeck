@@ -263,4 +263,5 @@
     <string name="card_moved">Movida a %1$s</string>
     <string name="column_empty">Aún no hay tarjetas aquí.</string>
     <string name="launcher_name">Tableros</string>
+    <string name="source_code">Código fuente</string>
 </resources>

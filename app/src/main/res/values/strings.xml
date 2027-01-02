@@ -273,4 +273,5 @@
     </plurals>
     <string name="card_moved">Moved to %1$s</string>
     <string name="column_empty">No cards here yet.</string>
+    <string name="source_code">Source code</string>
 </resources>
